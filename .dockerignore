@@ -1,0 +1,14 @@
+.git
+.gitignore
+.DS_Store
+
+postgres_data
+tmp
+dist
+build
+
+*.log
+*.test
+
+README.md
+task.md

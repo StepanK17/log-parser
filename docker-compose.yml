@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: log_parser
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d log_parser"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db:5432/log_parser?sslmode=disable
+      PORT: 8080
+      LOG_LEVEL: info
+      DATA_DIR: /app/data
+    ports:
+      - "${PORT:-8080}:8080"
+    volumes:
+      - ./data:/app/data:ro
+
+volumes:
+  postgres_data:
